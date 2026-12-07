@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SI TONG PINTAR - Digital Twin Monitoring Tong Sampah</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <!-- HALAMAN LOGIN (Desktop - 1) -->
+  <section id="login-view" class="login-wrapper">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="brand-icon">🗑️</div>
+        <h1>SI TONG PINTAR</h1>
+        <p>Sistem Digital Twin Monitoring Tong Sampah</p>
+      </div>
+      <div class="login-form-area">
+        <div class="mini-icon">🗑️</div>
+        <h2>Masuk</h2>
+        <p class="subtitle">Pilih peran (Admin / Petugas Kebersihan) untuk masuk</p>
+
+        <form id="login-form">
+          <div class="form-group">
+            <label for="login-user">Username</label>
+            <input id="login-user" type="text" value="admin" required />
+          </div>
+          <div class="form-group">
+            <label for="login-pass">Password</label>
+            <input id="login-pass" type="password" value="123456" required />
+          </div>
+          <div class="form-group">
+            <label for="login-role">Peran Pengguna</label>
+            <select id="login-role">
+              <option value="admin">Admin</option>
+              <option value="petugas">Petugas Kebersihan</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Masuk</button>
+        </form>
+        <p class="version-text">Si Tong Pintar v1.0</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- APLIKASI UTAMA (Desktop 2 - 8) -->
+  <div id="app-view" class="app-layout hidden">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div>
+        <div class="sidebar-header">
+          <div class="sidebar-logo">🗑️</div>
+          <div>
+            <div class="sidebar-title">SI TONG PINTAR</div>
+            <div id="role-badge" class="sidebar-role">Admin</div>
+          </div>
+        </div>
+        <nav class="sidebar-nav" id="nav-menu">
+          <button data-tab="dashboard" class="nav-btn">Dashboard</button>
+          <button data-tab="pemantauan" class="nav-btn">Pemantauan Kepenuhan</button>
+          <button data-tab="status" class="nav-btn">Status Tong</button>
+          <button data-tab="notifikasi" class="nav-btn">
+            <span>Notifikasi</span>
+            <span id="notif-badge" class="badge-count">0</span>
+          </button>
+          <button data-tab="riwayat" class="nav-btn">Riwayat Monitoring</button>
+          <button data-tab="digital-twin" class="nav-btn">Digital Twin</button>
+          <button data-tab="ambang-batas" data-admin-only="true" class="nav-btn">Ambang Batas</button>
+          <button data-tab="kelola-data" data-admin-only="true" class="nav-btn">Kelola Data Tong</button>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <button id="btn-sim-sensor" class="btn btn-success btn-block">⚡ Simulasi Kirim Sensor</button>
+        <button id="btn-logout" class="btn btn-ghost btn-block">Keluar</button>
+      </div>
+    </aside>
+
+    <!-- KONTEN UTAMA -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div>
+          <h2 id="page-title">Dashboard</h2>
+          <p id="page-subtitle">Ringkasan kondisi tong sampah secara real-time</p>
+        </div>
+        <div class="user-profile">
+          <div class="user-info">
+            <div id="user-name" class="user-name">Admin Sistem</div>
+            <div id="user-role-label" class="user-role">Admin</div>
+          </div>
+          <div class="avatar" id="user-avatar">A</div>
+        </div>
+      </header>
+
+      <main class="main-content" id="main-content"></main>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
