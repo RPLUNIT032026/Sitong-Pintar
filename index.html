@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SI Tong Pintar — Digital Twin City Simulator (Lengkap)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Chakra Petch"', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            cyber: {
+              bg: '#060a12',
+              panel: '#0c1322',
+              card: '#111b2e',
+              border: '#1e2f4d',
+              cyan: '#00f0ff',
+              emerald: '#10b981',
+              amber: '#f59e0b',
+              rose: '#f43f5e',
+              violet: '#a855f7',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="grid-bg min-h-screen selection:bg-cyan-500/30 selection:text-cyan-200">
+
+  <!-- ==================== LOGIN & ROLE SELECTOR SCREEN ==================== -->
+  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 relative">
+    <div class="fixed top-16 left-12 w-72 h-72 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="fixed bottom-16 right-12 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="w-full max-w-4xl glass-panel rounded-2xl p-6 sm:p-8 glow-cyan relative z-10">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-800/90">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-400/30 text-cyan-300 text-xs font-mono-code mb-2">
+            <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+            DIGITAL TWIN SIMULATOR v3.0 • FULL CITY &amp; UML ENGINE
+          </div>
+          <h1 class="font-display text-2xl sm:text-4xl font-bold tracking-wide text-white uppercase">
+            SI TONG PINTAR <span class="text-cyan-400">CITY SIM</span>
+          </h1>
+          <p class="text-sm text-slate-400 mt-1">
+            Simulator interaktif berbasis <span class="text-slate-200 font-medium">Use Case, Sequence, Activity &amp; State Diagram</span> lengkap dengan pohon, bangunan, warga, dan truk kebersihan 2.5D.
+          </p>
+        </div>
+        <div class="text-left md:text-right font-mono-code text-xs text-slate-400 bg-slate-900/80 px-3.5 py-2.5 rounded-xl border border-slate-800">
+          <div>NODE SERVER: <span class="text-emerald-400">ONLINE</span></div>
+          <div>IOT BROKER: <span class="text-cyan-400">MQTT / WS</span></div>
+        </div>
+      </div>
+
+      <!-- Role Quick Cards (Use Case Actors) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-6">
+        <button type="button" onclick="selectRolePreset('petugas')" id="roleCardPetugas"
+          class="group text-left p-5 rounded-xl bg-slate-900/75 border-2 border-cyan-400/60 hover:border-cyan-300 transition-all cursor-pointer relative overflow-hidden">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <span class="inline-block text-[11px] font-mono-code uppercase px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-400/30 mb-2">
+                Actor: Petugas Kebersihan
+              </span>
+              <h2 class="font-display text-xl font-bold text-white group-hover:text-cyan-300 transition-colors">
+                Field Ranger (Truk &amp; Monitoring)
+              </h2>
+              <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+                Kemudikan truk sampah di peta kota 2.5D yang rindang, tanggapi notifikasi tong penuh, dan selesaikan siklus pengosongan untuk skor tinggi.
+              </p>
+            </div>
+            <div class="w-11 h-11 rounded-xl bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center text-cyan-300 shrink-0 text-xl">
+              🚛
+            </div>
+          </div>
+          <div class="mt-3 pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px] font-mono-code text-slate-400">
+            <span>user: <strong class="text-cyan-300">petugas</strong></span>
+            <span>pass: <strong class="text-cyan-300">123</strong></span>
+          </div>
+        </button>
+
+        <button type="button" onclick="selectRolePreset('admin')" id="roleCardAdmin"
+          class="group text-left p-5 rounded-xl bg-slate-900/55 border border-slate-800 hover:border-amber-400/60 transition-all cursor-pointer relative overflow-hidden">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <span class="inline-block text-[11px] font-mono-code uppercase px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-400/30 mb-2">
+                Actor: Admin Sistem
+              </span>
+              <h2 class="font-display text-xl font-bold text-white group-hover:text-amber-300 transition-colors">
+                City Architect (Konfigurasi &amp; Kelola Tong)
+              </h2>
+              <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+                Semua fitur petugas ditambah kontrol penuh mengatur ambang batas sensor, menambah tong baru ke peta kota, atau menghapus tong.
+              </p>
+            </div>
+            <div class="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-amber-300 shrink-0 text-xl">
+              🛠️
+            </div>
+          </div>
+          <div class="mt-3 pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px] font-mono-code text-slate-400">
+            <span>user: <strong class="text-amber-300">admin</strong></span>
+            <span>pass: <strong class="text-amber-300">123</strong></span>
+          </div>
+        </button>
+      </div>
+
+      <!-- Login Form (validasiLogin()) -->
+      <form id="loginForm" onsubmit="handleLogin(event)" class="bg-slate-950/70 border border-slate-800/90 rounded-xl p-4 sm:p-5">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+          <div>
+            <label class="block text-xs font-mono-code text-slate-400 mb-1.5">USERNAME</label>
+            <input id="loginUsername" type="text" value="petugas" required
+              class="w-full px-3.5 py-2.5 rounded-lg bg-slate-900 border border-slate-700 focus:border-cyan-400 focus:outline-none text-sm font-mono-code text-white"
+              placeholder="petugas atau admin" />
+          </div>
+          <div>
+            <label class="block text-xs font-mono-code text-slate-400 mb-1.5">PASSWORD</label>
+            <input id="loginPassword" type="password" value="123" required
+              class="w-full px-3.5 py-2.5 rounded-lg bg-slate-900 border border-slate-700 focus:border-cyan-400 focus:outline-none text-sm font-mono-code text-white"
+              placeholder="123" />
+          </div>
+          <button type="submit"
+            class="w-full py-2.5 px-5 rounded-lg bg-gradient-to-r from-cyan-400 to-emerald-400 hover:from-cyan-300 hover:to-emerald-300 text-slate-950 font-display font-bold uppercase tracking-wider text-sm transition-all shadow-lg shadow-cyan-500/20 cursor-pointer">
+            ▶ Masuk Simulator
+          </button>
+        </div>
+        <div id="loginError" class="hidden mt-3 text-xs font-mono-code text-rose-400 bg-rose-500/10 border border-rose-500/30 rounded-lg px-3 py-2">
+          Validasi gagal (`validasiLogin() == false`). Gunakan akun <b>petugas/123</b> atau <b>admin/123</b>.
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN SIMULATOR APPLICATION ==================== -->
+  <div id="appShell" class="hidden min-h-screen flex flex-col">
+    <!-- Top HUD Bar -->
+    <header class="sticky top-0 z-30 glass-panel border-b border-slate-800/90 px-4 py-2.5">
+      <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-lg bg-cyan-500/15 border border-cyan-400/40 flex items-center justify-center text-cyan-300 font-display font-bold text-lg">
+            ♻
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-display font-bold text-base sm:text-lg tracking-wide text-white">SI TONG PINTAR</span>
+              <span id="userRoleBadge" class="text-[10px] font-mono-code uppercase px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">
+                PETUGAS
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-400 font-mono-code hidden sm:block">
+              DIGITAL TWIN CITY SIMULATOR • REAL-TIME IOT &amp; UML ENGINE
+            </p>
+          </div>
+        </div>
+
+        <!-- Game Telemetry HUD -->
+        <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+          <div class="flex items-center gap-3 bg-slate-900/90 border border-slate-800 px-3 py-1.5 rounded-xl font-mono-code">
+            <div>
+              <div class="text-[10px] text-slate-400">SKOR</div>
+              <div id="hudScore" class="text-sm font-bold text-emerald-400">0000</div>
+            </div>
+            <div class="h-6 w-px bg-slate-800"></div>
+            <div>
+              <div class="text-[10px] text-slate-400">COMBO</div>
+              <div id="hudCombo" class="text-sm font-bold text-amber-400">x1</div>
+            </div>
+            <div class="h-6 w-px bg-slate-800"></div>
+            <div>
+              <div class="text-[10px] text-slate-400">TERKOSONGKAN</div>
+              <div id="hudEmptied" class="text-sm font-bold text-cyan-300">0</div>
+            </div>
+          </div>
+
+          <!-- Sim Speed Controls -->
+          <div class="flex items-center bg-slate-900/90 border border-slate-800 rounded-xl p-1 font-mono-code text-xs">
+            <button onclick="setSimSpeed(0)" id="speedBtn0" title="Pause"
+              class="px-2 py-1 rounded-lg text-slate-400 hover:text-white cursor-pointer">⏸</button>
+            <button onclick="setSimSpeed(1)" id="speedBtn1"
+              class="px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 font-bold cursor-pointer">1x</button>
+            <button onclick="setSimSpeed(2)" id="speedBtn2"
+              class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white cursor-pointer">2x</button>
+            <button onclick="setSimSpeed(5)" id="speedBtn5"
+              class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white cursor-pointer">5x</button>
+          </div>
+
+          <!-- Festival Rush Event Button -->
+          <button onclick="triggerFestivalRush()" id="rushBtn"
+            class="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300 text-xs font-mono-code font-semibold transition-all cursor-pointer flex items-center gap-1.5">
+            <span>🎉</span>
+            <span class="hidden md:inline">Festival Rush</span>
+          </button>
+
+          <!-- Logout -->
+          <button onclick="handleLogout()"
+            class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-rose-500/15 border border-slate-800 hover:border-rose-500/40 text-slate-300 hover:text-rose-300 text-xs font-mono-code transition-all cursor-pointer">
+            Keluar
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace Grid -->
+    <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-4 grid grid-cols-1 xl:grid-cols-12 gap-4">
+
+      <!-- LEFT COLUMN (7 cols on xl): 2.5D City Game Canvas + Quick Bin Strip -->
+      <div class="xl:col-span-7 flex flex-col gap-3">
+        <div class="glass-panel rounded-2xl p-3 sm:p-4 glow-cyan flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping-slow inline-block"></span>
+              <h2 class="font-display font-bold text-sm sm:text-base tracking-wide text-white uppercase">
+                Peta Digital Twin Kota — Sektor Kampus &amp; Taman
+              </h2>
+            </div>
+            <div class="flex items-center gap-3 text-[11px] font-mono-code text-slate-400">
+              <span>Klik Tong = Kirim Truk &amp; Inspect</span>
+              <span class="hidden sm:inline text-cyan-400">• WASD / Panah = Kemudi</span>
+            </div>
+          </div>
+
+          <div class="relative w-full aspect-[16/10] rounded-xl overflow-hidden border border-slate-800 bg-[#07111e] select-none">
+            <canvas id="cityCanvas" class="w-full h-full block cursor-crosshair"></canvas>
+
+            <div id="alertBanner" class="hidden absolute top-9 left-3 right-3 sm:right-auto sm:max-w-md bg-rose-950/90 border border-rose-500/60 text-rose-100 px-3.5 py-2 rounded-xl backdrop-blur-md flex items-center justify-between gap-3 glow-rose">
+              <div class="flex items-center gap-2.5 text-xs">
+                <span class="text-lg">🚨</span>
+                <div>
+                  <div class="font-mono-code font-bold text-rose-300 uppercase text-[11px]">PERINGATAN TONG PENUH</div>
+                  <div id="alertBannerText" class="text-rose-100/90">Tong T-02 mencapai ambang batas penuh!</div>
+                </div>
+              </div>
+              <button onclick="dispatchTruckToMostUrgent()"
+                class="px-2.5 py-1.5 rounded-lg bg-rose-500 hover:bg-rose-400 text-white font-mono-code text-[11px] font-bold shrink-0 cursor-pointer">
+                Kirim Truk
+              </button>
+            </div>
+
+            <div class="hidden sm:flex items-center gap-3 absolute bottom-3 left-3 bg-slate-950/80 border border-slate-800/90 backdrop-blur-md px-3 py-1.5 rounded-lg text-[11px] font-mono-code text-slate-300">
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>Normal</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>Hampir Penuh</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>Penuh</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>Pengosongan</span>
+            </div>
+
+            <button onclick="toggleAutoDispatch()" id="autoDispatchBtn"
+              class="absolute bottom-3 right-3 bg-slate-950/85 hover:bg-slate-900 border border-slate-700 text-[11px] font-mono-code px-3 py-1.5 rounded-lg text-slate-300 flex items-center gap-1.5 cursor-pointer backdrop-blur-md">
+              <span id="autoDispatchDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+              Auto-Pilot Truk: <span id="autoDispatchLabel" class="text-slate-400">OFF</span>
+            </button>
+          </div>
+
+          <div class="mt-3 flex items-center gap-2 overflow-x-auto pb-1" id="binSelectorStrip"></div>
+        </div>
+
+        <!-- Bottom Tabs -->
+        <div class="glass-panel rounded-2xl p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3 mb-4">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button onclick="switchBottomTab('uml')" id="tabUml"
+                class="px-3 py-1.5 rounded-lg text-xs font-mono-code font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 cursor-pointer">
+                State &amp; Sequence Trace
+              </button>
+              <button onclick="switchBottomTab('history')" id="tabHistory"
+                class="px-3 py-1.5 rounded-lg text-xs font-mono-code font-semibold text-slate-400 hover:text-white bg-slate-900/60 border border-slate-800 cursor-pointer">
+                Riwayat &amp; Grafik Sensor
+              </button>
+              <button onclick="switchBottomTab('admin')" id="tabAdmin"
+                class="px-3 py-1.5 rounded-lg text-xs font-mono-code font-semibold text-slate-400 hover:text-white bg-slate-900/60 border border-slate-800 cursor-pointer">
+                Kelola Tong &amp; Ambang Batas
+              </button>
+            </div>
+            <span class="text-[11px] font-mono-code text-slate-400" id="activeBinCodeLabel">TARGET: T-01</span>
+          </div>
+
+          <!-- TAB 1: UML State Machine & Live Sequence Log -->
+          <div id="panelTabUml" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="bg-slate-950/75 border border-slate-800/90 rounded-xl p-3.5">
+              <div class="flex items-center justify-between mb-2.5">
+                <span class="text-xs font-mono-code uppercase text-cyan-300 font-semibold">State Diagram — Tong Sampah</span>
+                <span id="currentStatePill" class="text-[11px] font-mono-code px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
+                  Normal
+                </span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 text-xs font-mono-code">
+                <div id="stateBox-Normal" class="p-2.5 rounded-lg border border-emerald-500/50 bg-emerald-500/10 transition-all">
+                  <div class="font-bold text-emerald-300">Normal</div>
+                  <div class="text-[10px] text-slate-400 mt-0.5">entry / perbaruiDigitalTwin()</div>
+                </div>
+                <div id="stateBox-Hampir Penuh" class="p-2.5 rounded-lg border border-slate-800 bg-slate-900/60 transition-all">
+                  <div class="font-bold text-amber-300">Hampir Penuh</div>
+                  <div class="text-[10px] text-slate-400 mt-0.5">entry / perbaruiDigitalTwin()</div>
+                </div>
+                <div id="stateBox-Penuh" class="p-2.5 rounded-lg border border-slate-800 bg-slate-900/60 transition-all">
+                  <div class="font-bold text-rose-400">Penuh</div>
+                  <div class="text-[10px] text-slate-400 mt-0.5">entry / perbaruiDigitalTwin() + kirimNotifikasi()</div>
+                </div>
+                <div id="stateBox-Menunggu Pengosongan" class="p-2.5 rounded-lg border border-slate-800 bg-slate-900/60 transition-all">
+                  <div class="font-bold text-cyan-300">Menunggu Pengosongan</div>
+                  <div class="text-[10px] text-slate-400 mt-0.5">kosongkanTong() → konfirmasiPengosongan()</div>
+                </div>
+              </div>
+
+              <div class="mt-3 pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
+                <button onclick="dispatchTruckToSelected()"
+                  class="px-3 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 text-xs font-mono-code font-semibold cursor-pointer">
+                  🚛 Kirim Truk ke Tong Ini
+                </button>
+                <button onclick="confirmEmptySelectedBin()" id="confirmEmptyBtn"
+                  class="px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs font-mono-code font-semibold cursor-pointer">
+                  ✓ konfirmasiPengosongan()
+                </button>
+              </div>
+            </div>
+
+            <div class="bg-slate-950/75 border border-slate-800/90 rounded-xl p-3.5 flex flex-col">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-mono-code uppercase text-violet-300 font-semibold">Sequence Message Tracer</span>
+                <button onclick="clearSequenceLogs()" class="text-[11px] font-mono-code text-slate-400 hover:text-white cursor-pointer">Bersihkan</button>
+              </div>
+              <div id="sequenceLogList" class="space-y-1.5 max-h-44 overflow-y-auto pr-1 font-mono-code text-[11px]"></div>
+            </div>
+          </div>
+
+          <!-- TAB 2: Sensor History & SVG Chart -->
+          <div id="panelTabHistory" class="hidden">
+            <div class="bg-slate-950/75 border border-slate-800/90 rounded-xl p-4">
+              <div class="flex items-center justify-between mb-3">
+                <div>
+                  <h3 class="text-xs font-mono-code uppercase text-cyan-300 font-semibold">Grafik Kepenuhan Real-Time (%) — Tong Terpilih</h3>
+                  <p class="text-[11px] text-slate-400">Diperbarui otomatis setiap siklus baca sensor (`bacaDataSensor()` &amp; `hitungPersentase()`)</p>
+                </div>
+                <span id="historyLatestPct" class="text-sm font-mono-code font-bold text-cyan-300">0%</span>
+              </div>
+              <svg id="historyChartSvg" viewBox="0 0 600 150" class="w-full h-36 bg-slate-900/60 rounded-lg border border-slate-800/80"></svg>
+            </div>
+          </div>
+
+          <!-- TAB 3: Admin Controls -->
+          <div id="panelTabAdmin" class="hidden">
+            <div id="adminLockNotice" class="hidden p-4 rounded-xl bg-amber-500/10 border border-amber-400/30 text-amber-200 text-xs font-mono-code mb-4">
+              Anda masuk sebagai <b>Petugas Kebersihan</b>. Untuk mengubah ambang batas atau menambah/menghapus tong, login sebagai <b>Admin</b> (atau klik tombol di bawah untuk switch cepat ke mode Admin).
+              <button onclick="quickSwitchToAdmin()" class="ml-2 underline text-amber-300 hover:text-white font-bold cursor-pointer">Switch ke Admin</button>
+            </div>
+
+            <div id="adminControlsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="bg-slate-950/75 border border-slate-800/90 rounded-xl p-4 space-y-3">
+                <h3 class="text-xs font-mono-code uppercase text-amber-300 font-semibold">Mengatur Ambang Batas Sensor</h3>
+                <div>
+                  <div class="flex justify-between text-xs font-mono-code mb-1">
+                    <span class="text-slate-300">Ambang Hampir Penuh</span>
+                    <span id="thresholdWarnVal" class="text-amber-300 font-bold">70%</span>
+                  </div>
+                  <input type="range" id="thresholdWarnInput" min="30" max="85" value="70" oninput="updateThresholds()" class="cyber-slider w-full" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs font-mono-code mb-1">
+                    <span class="text-slate-300">Ambang Penuh</span>
+                    <span id="thresholdFullVal" class="text-rose-400 font-bold">90%</span>
+                  </div>
+                  <input type="range" id="thresholdFullInput" min="60" max="100" value="90" oninput="updateThresholds()" class="cyber-slider w-full" />
+                </div>
+              </div>
+
+              <div class="bg-slate-950/75 border border-slate-800/90 rounded-xl p-4 space-y-3">
+                <h3 class="text-xs font-mono-code uppercase text-emerald-300 font-semibold">Mengelola Data Tong (`tambahTong` / `hapusTong`)</h3>
+                <div class="flex gap-2">
+                  <input id="newBinNameInput" type="text" placeholder="Nama lokasi tong baru (mis. Gerbang Utara)"
+                    class="flex-1 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:border-emerald-400 focus:outline-none" />
+                  <button onclick="addNewBinToCity()"
+                    class="px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs font-mono-code font-semibold cursor-pointer">
+                    + Tambah
+                  </button>
+                </div>
+                <div class="flex items-center justify-between pt-2 border-t border-slate-800/80">
+                  <span class="text-[11px] font-mono-code text-slate-400">Hapus tong terpilih dari peta:</span>
+                  <button onclick="deleteSelectedBin()"
+                    class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 text-xs font-mono-code font-semibold cursor-pointer">
+                    🗑 hapusTong()
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN (5 cols on xl): X-Ray Digital Twin Inspector + IoT Sensor Simulator -->
+      <div class="xl:col-span-5 flex flex-col gap-4">
+        <div class="glass-panel rounded-2xl p-4 sm:p-5 glow-cyan">
+          <div class="flex items-start justify-between gap-2 mb-4">
+            <div>
+              <span class="text-[11px] font-mono-code uppercase text-cyan-400 tracking-wider">X-Ray Digital Twin Model</span>
+              <h2 id="dtBinTitle" class="font-display text-xl font-bold text-white mt-0.5">T-01 • Plaza Utama</h2>
+              <p id="dtBinLocation" class="text-xs text-slate-400">Tinggi Tong: 100 cm • Sensor Ultrasonik HC-SR04</p>
+            </div>
+            <span id="dtStatusBadge" class="px-3 py-1 rounded-full text-xs font-mono-code font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/40">
+              Normal
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center bg-slate-950/75 border border-slate-800/90 rounded-xl p-4">
+            <div class="sm:col-span-5 flex flex-col items-center">
+              <div class="relative w-32 h-44 rounded-b-2xl rounded-t-md border-2 border-slate-600 bg-slate-900/90 overflow-hidden flex flex-col justify-end shadow-inner">
+                <div class="absolute top-0 inset-x-0 h-5 bg-slate-800 border-b border-cyan-400/40 flex items-center justify-center gap-2 z-20">
+                  <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_8px_#00f0ff]"></span>
+                  <span class="text-[9px] font-mono-code text-cyan-300">SONAR</span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_8px_#00f0ff]"></span>
+                </div>
+
+                <div id="dtSonarBeam" class="absolute top-5 inset-x-4 bottom-0 pointer-events-none z-10 opacity-40"
+                  style="background: linear-gradient(180deg, rgba(0,240,255,0.28) 0%, rgba(0,240,255,0.02) 100%);"></div>
+
+                <div id="dtThresholdLine" class="absolute inset-x-0 border-t border-dashed border-rose-400/80 z-20 pointer-events-none" style="bottom: 90%;">
+                  <span class="text-[9px] font-mono-code text-rose-300 bg-slate-950/80 px-1 rounded absolute right-0 -top-3.5">FULL</span>
+                </div>
+
+                <div id="dtFillBar" class="w-full transition-all duration-300 relative z-10 flex items-start justify-center pt-1"
+                  style="height: 25%; background: linear-gradient(180deg, #34d399 0%, #059669 100%);">
+                  <span id="dtFillText" class="text-[11px] font-mono-code font-bold text-slate-950 drop-shadow">25%</span>
+                </div>
+              </div>
+              <span class="text-[10px] font-mono-code text-slate-400 mt-2">perbaruiDigitalTwin()</span>
+            </div>
+
+            <div class="sm:col-span-7 space-y-2.5 font-mono-code">
+              <div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800 flex items-center justify-between">
+                <span class="text-xs text-slate-400">Jarak Sensor</span>
+                <span id="dtDistanceVal" class="text-sm font-bold text-cyan-300">75.0 cm</span>
+              </div>
+              <div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800 flex items-center justify-between">
+                <span class="text-xs text-slate-400">Persentase Isi</span>
+                <span id="dtPercentVal" class="text-sm font-bold text-emerald-400">25%</span>
+              </div>
+              <div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800 flex items-center justify-between">
+                <span class="text-xs text-slate-400">State Saat Ini</span>
+                <span id="dtStateVal" class="text-xs font-bold text-white">Normal</span>
+              </div>
+              <div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800 flex items-center justify-between">
+                <span class="text-xs text-slate-400">Update Terakhir</span>
+                <span id="dtLastUpdate" class="text-xs text-slate-300">--:--:--</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 bg-slate-950/75 border border-slate-800/90 rounded-xl p-4">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-mono-code uppercase text-cyan-300 font-semibold">
+                Simulator Sensor IoT (`kirimDataSensor()`)
+              </span>
+              <button onclick="simulateSpikeFull()"
+                class="px-2.5 py-1 rounded-md bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 text-[11px] font-mono-code cursor-pointer">
+                ⚡ Uji Tong Penuh
+              </button>
+            </div>
+            <p class="text-[11px] text-slate-400 mb-3">
+              Geser jarak bacaan sensor ultrasonik (0 cm = penuh menyentuh sensor, 100 cm = kosong) untuk menguji transisi status secara langsung.
+            </p>
+            <div class="flex items-center gap-3">
+              <span class="text-[11px] font-mono-code text-slate-400">0cm</span>
+              <input id="sensorDistanceSlider" type="range" min="0" max="100" step="1" value="75"
+                oninput="onManualSensorSlider(this.value)" class="cyber-slider flex-1" />
+              <span class="text-[11px] font-mono-code text-slate-400">100cm</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-panel rounded-2xl p-4 flex-1 flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <span class="text-base">🔔</span>
+              <h3 class="font-display font-bold text-sm uppercase tracking-wide text-white">
+                Pusat Notifikasi (`kirimNotifikasi()`)
+              </h3>
+            </div>
+            <span id="notifCountBadge" class="text-[11px] font-mono-code px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">
+              0 Alert
+            </span>
+          </div>
+          <div id="notificationFeed" class="space-y-2 max-h-56 overflow-y-auto pr-1 text-xs">
+            <div class="text-slate-500 font-mono-code text-[11px] py-6 text-center border border-dashed border-slate-800 rounded-xl">
+              Belum ada notifikasi tong penuh. Biarkan warga membuang sampah atau uji dengan tombol "Uji Tong Penuh".
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
